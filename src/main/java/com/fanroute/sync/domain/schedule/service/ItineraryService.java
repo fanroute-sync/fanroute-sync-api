@@ -164,6 +164,32 @@ public class ItineraryService {
         itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(day.getId()).stream().map(this::toItemResponse).toList());
   }
   private ItineraryDto.ItemResponse toItemResponse(ItineraryItem item) {
-    return new ItineraryDto.ItemResponse(item.getId(), item.getSortOrder(), item.getScheduledTime(), item.getType(), item.getTitle(), item.getDurationMinutes(), item.getPlace() == null ? null : item.getPlace().getId(), item.getConcert() == null ? null : item.getConcert().getId(), item.getConcert() != null);
+    Double latitude = resolveLatitude(item);
+    Double longitude = resolveLongitude(item);
+    return new ItineraryDto.ItemResponse(item.getId(), item.getSortOrder(), item.getScheduledTime(),
+        item.getType(), item.getTitle(), item.getDurationMinutes(),
+        item.getPlace() == null ? null : item.getPlace().getId(),
+        item.getConcert() == null ? null : item.getConcert().getId(),
+        item.getConcert() != null, latitude, longitude);
+  }
+
+  private Double resolveLatitude(ItineraryItem item) {
+    if (item.getPlace() != null) {
+      return item.getPlace().getLatitude();
+    }
+    if (item.getConcert() != null && item.getConcert().getVenue() != null) {
+      return item.getConcert().getVenue().getLatitude();
+    }
+    return null;
+  }
+
+  private Double resolveLongitude(ItineraryItem item) {
+    if (item.getPlace() != null) {
+      return item.getPlace().getLongitude();
+    }
+    if (item.getConcert() != null && item.getConcert().getVenue() != null) {
+      return item.getConcert().getVenue().getLongitude();
+    }
+    return null;
   }
 }

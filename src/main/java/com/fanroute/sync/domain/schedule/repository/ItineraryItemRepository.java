@@ -12,7 +12,7 @@ public interface ItineraryItemRepository extends JpaRepository<ItineraryItem, Lo
 
   void deleteByItineraryDayTripPlanId(Long tripPlanId);
 
-  @EntityGraph(attributePaths = {"place", "concert"})
+  @EntityGraph(attributePaths = {"place", "concert", "concert.venue"})
   List<ItineraryItem> findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(Long itineraryDayId);
 
   @EntityGraph(attributePaths = "place")

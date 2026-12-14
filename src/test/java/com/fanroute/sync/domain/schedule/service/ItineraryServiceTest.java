@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.fanroute.sync.domain.concert.entity.Concert;
+import com.fanroute.sync.domain.concert.entity.Venue;
 import com.fanroute.sync.domain.concert.service.VenueItineraryTemplateService;
 import com.fanroute.sync.domain.place.entity.Place;
 import com.fanroute.sync.domain.place.service.PlaceService;
@@ -67,6 +68,8 @@ class ItineraryServiceTest {
     assertThat(response.sortOrder()).isEqualTo(1);
     assertThat(response.type()).isEqualTo(ItineraryItemType.CUSTOM);
     assertThat(response.fixed()).isFalse();
+    assertThat(response.latitude()).isNull();
+    assertThat(response.longitude()).isNull();
   }
 
   @Test
@@ -126,6 +129,8 @@ class ItineraryServiceTest {
     ItineraryDay day = itineraryDay();
     Place place = org.mockito.Mockito.mock(Place.class);
     when(place.getName()).thenReturn("공연장 인근 식사");
+    when(place.getLatitude()).thenReturn(35.1689);
+    when(place.getLongitude()).thenReturn(129.136);
     when(dayRepository.findById(1L)).thenReturn(Optional.of(day));
     when(placeService.getPlace(5L)).thenReturn(place);
     when(itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(1L))
@@ -145,6 +150,49 @@ class ItineraryServiceTest {
     assertThat(response.scheduledTime()).isEqualTo(LocalTime.of(17, 30));
     assertThat(response.sortOrder()).isEqualTo(1);
     assertThat(response.fixed()).isFalse();
+    assertThat(response.latitude()).isEqualTo(35.1689);
+    assertThat(response.longitude()).isEqualTo(129.136);
+  }
+
+  @Test
+  @DisplayName("날짜별 일정 조회 시 PLACE·CONCERT 항목은 좌표를, CUSTOM 항목은 null을 반환한다")
+  void getDayReturnsCoordinatesByItemType() {
+    Venue venue = Venue.create("FC0001", "벡스코", "부산 해운대구", 35.1691, 129.1362);
+    Concert concert = org.mockito.Mockito.mock(Concert.class);
+    when(concert.getId()).thenReturn(100L);
+    when(concert.getVenue()).thenReturn(venue);
+
+    Place place = org.mockito.Mockito.mock(Place.class);
+    when(place.getId()).thenReturn(200L);
+    when(place.getLatitude()).thenReturn(35.1587);
+    when(place.getLongitude()).thenReturn(129.1604);
+
+    ItineraryDay day = itineraryDay(concert);
+    LocalDate date = day.getDate();
+
+    ItineraryItem placeItem = ItineraryItem.create(day, 1, LocalTime.of(14, 0),
+        ItineraryItemType.PLACE, place, null, "해운대 카페", 60);
+    ReflectionTestUtils.setField(placeItem, "id", 1L);
+    ItineraryItem concertItem = ItineraryItem.create(day, 2, LocalTime.of(19, 0),
+        ItineraryItemType.CONCERT, null, concert, "부산 공연", 120);
+    ReflectionTestUtils.setField(concertItem, "id", 2L);
+    ItineraryItem customItem = ItineraryItem.create(day, 3, LocalTime.of(22, 0),
+        ItineraryItemType.CUSTOM, null, null, "야식", 60);
+    ReflectionTestUtils.setField(customItem, "id", 3L);
+
+    when(dayRepository.findByTripPlanIdAndDate(10L, date)).thenReturn(Optional.of(day));
+    when(itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(1L))
+        .thenReturn(List.of(placeItem, concertItem, customItem));
+
+    ItineraryDto.DayResponse response = service().getDay(UserFixture.activeUserWithId(1L), 10L, date);
+
+    assertThat(response.items()).hasSize(3);
+    assertThat(response.items().get(0).latitude()).isEqualTo(35.1587);
+    assertThat(response.items().get(0).longitude()).isEqualTo(129.1604);
+    assertThat(response.items().get(1).latitude()).isEqualTo(35.1691);
+    assertThat(response.items().get(1).longitude()).isEqualTo(129.1362);
+    assertThat(response.items().get(2).latitude()).isNull();
+    assertThat(response.items().get(2).longitude()).isNull();
   }
 
   private ItineraryService service() {
