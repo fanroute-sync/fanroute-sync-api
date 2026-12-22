@@ -1,9 +1,12 @@
 package com.fanroute.sync.domain.schedule.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fanroute.sync.domain.schedule.dto.TripPlanDto;
+import com.fanroute.sync.domain.schedule.entity.CompanionType;
 import com.fanroute.sync.domain.schedule.entity.TripPlan;
 import com.fanroute.sync.domain.schedule.exception.ScheduleErrorCode;
 import com.fanroute.sync.domain.schedule.repository.TripPlanRepository;
@@ -37,7 +40,10 @@ public class TravelStyleService {
   }
 
   private TripPlanDto.TravelStyleResponse toResponse(TripPlan tripPlan) {
+    List<CompanionType> companions = tripPlan.getCompanions() == null
+        ? List.of()
+        : List.copyOf(tripPlan.getCompanions());
     return new TripPlanDto.TravelStyleResponse(tripPlan.getTravelIntensity(),
-        tripPlan.getCompanions(), tripPlan.getTravelMbti());
+        companions, tripPlan.getTravelMbti());
   }
 }

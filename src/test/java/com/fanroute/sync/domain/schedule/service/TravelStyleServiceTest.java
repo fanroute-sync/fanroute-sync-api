@@ -45,6 +45,22 @@ class TravelStyleServiceTest {
     assertThat(tripPlan.getPreferences()).containsExactly("맛집");
   }
 
+  @Test
+  @DisplayName("여행 스타일 조회 시 영속성 컬렉션 프록시가 아닌 복사본 리스트를 반환한다")
+  void getsTravelStyleWithDetachedCompanionsCopy() {
+    TripPlan tripPlan = TripPlan.create(UserFixture.activeUser(), null,
+        Instant.parse("2026-09-01T00:00:00Z"), Instant.parse("2026-09-03T09:00:00Z"), null,
+        List.of(CompanionType.FRIEND), List.of());
+    when(tripPlanRepository.findByIdAndUserId(1L, null)).thenReturn(Optional.of(tripPlan));
+
+    TripPlanDto.TravelStyleResponse response = service().get(UserFixture.activeUser(), 1L);
+
+    assertThat(response.travelIntensity()).isNull();
+    assertThat(response.companions()).containsExactly(CompanionType.FRIEND);
+    assertThat(response.companions()).isNotSameAs(tripPlan.getCompanions());
+    assertThat(response.travelMbti()).isNull();
+  }
+
   private TravelStyleService service() {
     return new TravelStyleService(tripPlanRepository);
   }
