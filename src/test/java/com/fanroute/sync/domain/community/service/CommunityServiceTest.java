@@ -74,6 +74,21 @@ class CommunityServiceTest {
   }
 
   @Test
+  void detailReturnsDetachedCopyOfTags() {
+    User user = UserFixture.activeUser();
+    ReflectionTestUtils.setField(user, "id", 1L);
+    Post post = Post.create(user, PostType.INFO, "title", "body", List.of("부산"),
+        null, null, null, null, null);
+    ReflectionTestUtils.setField(post, "id", 10L);
+    when(posts.findById(10L)).thenReturn(Optional.of(post));
+
+    CommunityDto.PostDetailResponse response = service().detail(user, 10L);
+
+    // 영속 컬렉션 프록시를 그대로 넘기면 open-in-view=false에서 직렬화 시 지연 로딩이 실패한다
+    assertThat(response.post().tags()).containsExactly("부산").isNotSameAs(post.getTags());
+  }
+
+  @Test
   void replyToReplyUsesTopLevelParent() {
     User user = UserFixture.activeUser();
     Post post = Post.create(user, PostType.INFO, "title", "body", List.of(),
