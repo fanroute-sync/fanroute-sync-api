@@ -43,7 +43,8 @@ public class TripPlanController {
       @io.swagger.v3.oas.annotations.responses.ApiResponse(
           responseCode = "201", description = "여행 일정 생성 성공", useReturnTypeSchema = true)
   })
-  @ApiErrorCodeExamples(type = ScheduleErrorCode.class, names = "INVALID_TRIP_PERIOD")
+  @ApiErrorCodeExamples(type = ScheduleErrorCode.class,
+      names = {"INVALID_TRIP_PERIOD", "TRIP_PERIOD_EXCLUDES_CONCERT"})
   @ApiErrorCodeExamples(type = ConcertErrorCode.class, names = "CONCERT_NOT_FOUND")
   @PostMapping
   public ResponseEntity<ApiResponse<TripPlanDto.CreateResponse>> createTripPlan(

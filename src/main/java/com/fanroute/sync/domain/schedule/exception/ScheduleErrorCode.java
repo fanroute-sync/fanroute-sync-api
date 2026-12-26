@@ -25,6 +25,8 @@ public enum ScheduleErrorCode implements BaseCode {
   INVALID_ITINERARY_ITEM(HttpStatus.BAD_REQUEST, "SCHEDULE_INVALID_ITINERARY_ITEM", "일정 항목 입력이 올바르지 않습니다."),
   FIXED_ITINERARY_ITEM(HttpStatus.BAD_REQUEST, "SCHEDULE_FIXED_ITINERARY_ITEM", "공연 일정 항목은 변경하거나 삭제할 수 없습니다."),
   INVALID_TRIP_PERIOD(HttpStatus.BAD_REQUEST, "SCHEDULE_INVALID_TRIP_PERIOD", "여행 기간이 올바르지 않습니다."),
+  TRIP_PERIOD_EXCLUDES_CONCERT(HttpStatus.BAD_REQUEST, "SCHEDULE_TRIP_PERIOD_EXCLUDES_CONCERT",
+      "여행 기간에 선택한 공연 날짜가 포함되어야 합니다."),
   INVALID_ACCOMMODATION(HttpStatus.BAD_REQUEST, "SCHEDULE_INVALID_ACCOMMODATION", "숙소 정보 또는 숙박 기간이 올바르지 않습니다."),
   ITINERARY_TEMPLATE_VENUE_MISMATCH(HttpStatus.BAD_REQUEST,
       "SCHEDULE_ITINERARY_TEMPLATE_VENUE_MISMATCH", "여행 계획의 공연장과 템플릿 공연장이 다릅니다.");

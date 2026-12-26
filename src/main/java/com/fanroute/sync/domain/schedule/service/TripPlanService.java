@@ -45,6 +45,10 @@ public class TripPlanService {
     }
 
     Concert concert = request.concertId() == null ? null : concertService.getConcert(request.concertId());
+    if (concert != null && (request.arrivalDate().isAfter(concert.getEndDate())
+        || request.departureDate().isBefore(concert.getStartDate()))) {
+      throw new BusinessException(ScheduleErrorCode.TRIP_PERIOD_EXCLUDES_CONCERT);
+    }
     TripPlan tripPlan = tripPlanRepository.save(TripPlan.create(
         user, concert, arrivalAt, departureAt, null, List.of(), List.of()));
     List<ItineraryDay> itineraryDays = createItineraryDays(tripPlan, request, concert);
