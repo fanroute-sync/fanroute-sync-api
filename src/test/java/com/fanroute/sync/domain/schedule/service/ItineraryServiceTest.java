@@ -52,7 +52,7 @@ class ItineraryServiceTest {
   void addsCustomItem() {
     ItineraryDay day = itineraryDay();
     when(dayRepository.findById(1L)).thenReturn(Optional.of(day));
-    when(itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(1L))
+    when(itemRepository.findByItineraryDayIdOrderBySortOrderAsc(1L))
         .thenReturn(List.of());
     when(itemRepository.save(any(ItineraryItem.class))).thenAnswer(invocation -> {
       ItineraryItem item = invocation.getArgument(0);
@@ -95,7 +95,7 @@ class ItineraryServiceTest {
     ItineraryItem first = item(day, 10L, 1);
     ItineraryItem second = item(day, 20L, 2);
     when(dayRepository.findById(1L)).thenReturn(Optional.of(day));
-    when(itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(1L))
+    when(itemRepository.findByItineraryDayIdOrderBySortOrderAsc(1L))
         .thenReturn(List.of(first, second));
 
     assertThatThrownBy(() -> service().reorder(UserFixture.activeUserWithId(1L), 1L,
@@ -112,7 +112,7 @@ class ItineraryServiceTest {
     ItineraryItem first = item(day, 10L, 1);
     ItineraryItem second = item(day, 20L, 2);
     when(dayRepository.findById(1L)).thenReturn(Optional.of(day));
-    when(itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(1L))
+    when(itemRepository.findByItineraryDayIdOrderBySortOrderAsc(1L))
         .thenReturn(List.of(first, second));
 
     service().reorder(UserFixture.activeUserWithId(1L), 1L,
@@ -133,7 +133,7 @@ class ItineraryServiceTest {
     when(place.getLongitude()).thenReturn(129.136);
     when(dayRepository.findById(1L)).thenReturn(Optional.of(day));
     when(placeService.getPlace(5L)).thenReturn(place);
-    when(itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(1L))
+    when(itemRepository.findByItineraryDayIdOrderBySortOrderAsc(1L))
         .thenReturn(List.of());
     when(itemRepository.save(any(ItineraryItem.class))).thenAnswer(invocation -> {
       ItineraryItem item = invocation.getArgument(0);
@@ -181,7 +181,7 @@ class ItineraryServiceTest {
     ReflectionTestUtils.setField(customItem, "id", 3L);
 
     when(dayRepository.findByTripPlanIdAndDate(10L, date)).thenReturn(Optional.of(day));
-    when(itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(1L))
+    when(itemRepository.findByItineraryDayIdOrderBySortOrderAsc(1L))
         .thenReturn(List.of(placeItem, concertItem, customItem));
 
     ItineraryDto.DayResponse response = service().getDay(UserFixture.activeUserWithId(1L), 10L, date);
