@@ -45,7 +45,7 @@ class PlaceServiceTest {
     Page<Place> page = new PageImpl<>(List.of());
     when(placeRepository.findAll(pageable)).thenReturn(page);
 
-    Page<Place> result = placeService.getPlaces(null, pageable);
+    Page<Place> result = placeService.getPlaces(null, null, pageable);
 
     assertThat(result).isSameAs(page);
   }
@@ -58,7 +58,7 @@ class PlaceServiceTest {
     when(placeRepository.findByCategory(PlaceCategory.ACCOMMODATION, pageable))
         .thenReturn(page);
 
-    Page<Place> result = placeService.getPlaces(PlaceCategory.ACCOMMODATION, pageable);
+    Page<Place> result = placeService.getPlaces(PlaceCategory.ACCOMMODATION, null, pageable);
 
     assertThat(result).isSameAs(page);
   }

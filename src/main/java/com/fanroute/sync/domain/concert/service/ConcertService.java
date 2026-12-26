@@ -24,8 +24,11 @@ public class ConcertService {
   private final ConcertRepository concertRepository;
   private final Clock clock;
 
-  public Page<Concert> getConcerts(Genre genreName, Pageable pageable) {
+  public Page<Concert> getConcerts(Genre genreName, String keyword, Pageable pageable) {
     LocalDate today = LocalDate.now(clock);
+    if (keyword != null && !keyword.isBlank()) {
+      return concertRepository.search(today, genreName, "%" + keyword.trim().toLowerCase() + "%", pageable);
+    }
     if (genreName == null) {
       return concertRepository.findByEndDateGreaterThanEqual(today, pageable);
     }

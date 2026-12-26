@@ -55,7 +55,7 @@ class ConcertServiceTest {
     Page<Concert> page = new PageImpl<>(List.of());
     when(concertRepository.findByEndDateGreaterThanEqual(TODAY, pageable)).thenReturn(page);
 
-    Page<Concert> result = concertService.getConcerts(null, pageable);
+    Page<Concert> result = concertService.getConcerts(null, null, pageable);
 
     assertThat(result).isSameAs(page);
     verify(concertRepository, never())
@@ -71,7 +71,7 @@ class ConcertServiceTest {
         TODAY, Genre.POPULAR_MUSIC, pageable))
         .thenReturn(page);
 
-    Page<Concert> result = concertService.getConcerts(Genre.POPULAR_MUSIC, pageable);
+    Page<Concert> result = concertService.getConcerts(Genre.POPULAR_MUSIC, null, pageable);
 
     assertThat(result).isSameAs(page);
     verify(concertRepository, never()).findByEndDateGreaterThanEqual(any(), any());

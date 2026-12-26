@@ -23,10 +23,10 @@ public class PlaceController implements PlaceApi {
 
   @Override
   public ResponseEntity<ApiResponse<Page<PlaceDto.Response>>> getPlaces(
-      PlaceCategory category, int page, int size) {
+      PlaceCategory category, String keyword, int page, int size) {
     Pageable pageable = toPageable(page, size);
     Page<PlaceDto.Response> places =
-        placeService.getPlaces(category, pageable).map(PlaceDto.Response::from);
+        placeService.getPlaces(category, keyword, pageable).map(PlaceDto.Response::from);
     return ApiResponse.ok(places).toResponseEntity();
   }
 
