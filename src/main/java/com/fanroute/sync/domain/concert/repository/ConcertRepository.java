@@ -34,4 +34,15 @@ public interface ConcertRepository extends JpaRepository<Concert, Long> {
       value = "select c from Concert c join fetch c.venue where c.endDate >= :from",
       countQuery = "select count(c) from Concert c where c.endDate >= :from")
   Page<Concert> findByEndDateGreaterThanEqual(@Param("from") LocalDate from, Pageable pageable);
+
+  /** pattern은 소문자로 감싼 LIKE 패턴(%검색어%). 공연명 또는 공연장명에서 찾습니다. */
+  @Query(
+      value = "select c from Concert c join fetch c.venue v where c.endDate >= :from "
+          + "and (:genreName is null or c.genreName = :genreName) "
+          + "and (lower(c.title) like :pattern or lower(v.name) like :pattern)",
+      countQuery = "select count(c) from Concert c join c.venue v where c.endDate >= :from "
+          + "and (:genreName is null or c.genreName = :genreName) "
+          + "and (lower(c.title) like :pattern or lower(v.name) like :pattern)")
+  Page<Concert> search(@Param("from") LocalDate from, @Param("genreName") Genre genreName,
+      @Param("pattern") String pattern, Pageable pageable);
 }

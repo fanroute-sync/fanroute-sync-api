@@ -50,7 +50,7 @@ class ConcertControllerTest {
         "PF001", venue, "테스트 공연", Genre.POPULAR_MUSIC, LocalDate.of(2026, 9, 1),
         LocalDate.of(2026, 9, 2), "poster.jpg", "화요일(20:00)", Instant.now());
     Page<Concert> page = new PageImpl<>(List.of(concert));
-    when(concertService.getConcerts(isNull(), any())).thenReturn(page);
+    when(concertService.getConcerts(isNull(), isNull(), any())).thenReturn(page);
 
     mockMvc.perform(get("/api/v1/concerts"))
         .andExpect(status().isOk())

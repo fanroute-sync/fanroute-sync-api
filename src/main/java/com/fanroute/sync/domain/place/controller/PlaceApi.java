@@ -34,6 +34,8 @@ public interface PlaceApi {
   ResponseEntity<ApiResponse<Page<PlaceDto.Response>>> getPlaces(
       @Parameter(description = "카테고리로 필터링. 생략 시 전체 카테고리 조회")
       @RequestParam(required = false) PlaceCategory category,
+      @Parameter(description = "장소명 또는 주소 검색어. 생략 시 전체")
+      @RequestParam(required = false) String keyword,
       @Parameter(description = "페이지 번호(0부터 시작)")
       @RequestParam(defaultValue = "0") int page,
       @Parameter(description = "페이지 크기(최대 " + MAX_PAGE_SIZE + ")")

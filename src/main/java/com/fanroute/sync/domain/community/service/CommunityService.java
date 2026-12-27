@@ -249,7 +249,7 @@ public class CommunityService {
     StringBuilder text = new StringBuilder();
     for (ItineraryDay day : days.findByTripPlanIdOrderByDateAsc(trip.getId())) {
       text.append(day.getDate()).append(System.lineSeparator());
-      for (ItineraryItem item : items.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(day.getId())) {
+      for (ItineraryItem item : items.findByItineraryDayIdOrderBySortOrderAsc(day.getId())) {
         text.append(item.getScheduledTime() == null ? "" : item.getScheduledTime() + " ")
             .append(item.getTitle() != null ? item.getTitle() : item.getPlace() != null ? item.getPlace().getName() : item.getConcert() != null ? item.getConcert().getTitle() : "")
             .append(System.lineSeparator());

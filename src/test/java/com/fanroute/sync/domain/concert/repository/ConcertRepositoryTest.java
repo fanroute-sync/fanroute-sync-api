@@ -61,6 +61,20 @@ class ConcertRepositoryTest extends AbstractRepositoryTest {
     assertThat(Hibernate.isInitialized(page.getContent().get(0).getVenue())).isTrue();
   }
 
+  @Test
+  @DisplayName("검색어로 공연명이나 공연장명을 찾고, 장르 필터와 함께 쓴다")
+  void searchesByTitleOrVenueName() {
+    concertRepository.saveAndFlush(createConcert());
+    LocalDate from = LocalDate.of(2026, 1, 1);
+
+    assertThat(concertRepository.search(from, null, "%테스트 공연%", PageRequest.of(0, 20)).getContent()).hasSize(1);
+    Page<Concert> byVenue = concertRepository.search(from, null, "%테스트홀%", PageRequest.of(0, 20));
+    assertThat(byVenue.getTotalElements()).isEqualTo(1);
+    assertThat(Hibernate.isInitialized(byVenue.getContent().get(0).getVenue())).isTrue();
+    assertThat(concertRepository.search(from, Genre.MUSICAL, "%테스트%", PageRequest.of(0, 20)).getContent()).isEmpty();
+    assertThat(concertRepository.search(from, null, "%없는공연%", PageRequest.of(0, 20)).getContent()).isEmpty();
+  }
+
   private Concert createConcert() {
     Venue venue = venueRepository.saveAndFlush(
         Venue.create("FC001", "테스트홀", "부산 해운대구", 35.1, 129.0));

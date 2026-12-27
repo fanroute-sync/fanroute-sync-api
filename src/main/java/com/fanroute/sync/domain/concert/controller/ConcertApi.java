@@ -38,6 +38,8 @@ public interface ConcertApi {
           "연극", "무용(서양/한국무용)", "대중무용", "서양음악(클래식)", "한국음악(국악)", "대중음악", "복합", "서커스/마술",
           "뮤지컬"})
       @RequestParam(required = false) String genreName,
+      @Parameter(description = "공연명 또는 공연장명 검색어. 생략 시 전체")
+      @RequestParam(required = false) String keyword,
       @Parameter(description = "페이지 번호(0부터 시작)")
       @RequestParam(defaultValue = "0") int page,
       @Parameter(description = "페이지 크기(최대 " + MAX_PAGE_SIZE + ")")

@@ -26,6 +26,9 @@ import com.fanroute.sync.domain.schedule.repository.ItineraryDayRepository;
 import com.fanroute.sync.domain.schedule.repository.ItineraryItemRepository;
 import com.fanroute.sync.domain.schedule.repository.TripPlanRepository;
 import com.fanroute.sync.domain.schedule.repository.AccommodationRepository;
+import com.fanroute.sync.domain.concert.entity.Concert;
+import com.fanroute.sync.domain.concert.entity.Genre;
+import com.fanroute.sync.domain.concert.entity.Venue;
 import com.fanroute.sync.domain.concert.service.ConcertService;
 import com.fanroute.sync.global.common.exception.BusinessException;
 import com.fanroute.sync.support.UserFixture;
@@ -63,6 +66,31 @@ class TripPlanServiceTest {
     assertThat(response.itineraryDays()).extracting(TripPlanDto.ItineraryDayResponse::date)
         .containsExactly(LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 2),
             LocalDate.of(2026, 9, 3));
+  }
+
+  @Test
+  @DisplayName("여행 기간이 공연 기간과 겹치지 않으면 생성할 수 없고, 겹치면 공연일이 표시된다")
+  void requiresTripPeriodToIncludeConcertDate() {
+    TripPlanService service = service();
+    Concert concert = Concert.create("PF001", Venue.create("FC001", "영도문화예술회관", "부산", 35.09, 129.04),
+        "영도 신년음악회", Genre.WESTERN_MUSIC, LocalDate.of(2027, 1, 26), LocalDate.of(2027, 1, 26),
+        null, Instant.now());
+    when(concertService.getConcert(186L)).thenReturn(concert);
+
+    assertThatThrownBy(() -> service.create(UserFixture.activeUser(),
+        new TripPlanDto.CreateRequest(LocalDate.of(2027, 1, 3), TravelTimeSlot.MORNING,
+            LocalDate.of(2027, 1, 5), TravelTimeSlot.EVENING, 186L)))
+        .isInstanceOf(BusinessException.class)
+        .extracting(exception -> ((BusinessException) exception).getErrorCode())
+        .isEqualTo(ScheduleErrorCode.TRIP_PERIOD_EXCLUDES_CONCERT);
+
+    when(tripPlanRepository.save(any(TripPlan.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    when(itineraryDayRepository.saveAll(any())).thenAnswer(invocation -> invocation.getArgument(0));
+    TripPlanDto.CreateResponse response = service.create(UserFixture.activeUser(),
+        new TripPlanDto.CreateRequest(LocalDate.of(2027, 1, 25), TravelTimeSlot.MORNING,
+            LocalDate.of(2027, 1, 27), TravelTimeSlot.EVENING, 186L));
+    assertThat(response.itineraryDays()).filteredOn(TripPlanDto.ItineraryDayResponse::concertDay)
+        .extracting(TripPlanDto.ItineraryDayResponse::date).containsExactly(LocalDate.of(2027, 1, 26));
   }
 
   @Test

@@ -43,7 +43,7 @@ class PlaceControllerTest {
   void getsPlacesWithoutAuthentication() throws Exception {
     Place place = testPlace();
     Page<Place> page = new PageImpl<>(List.of(place));
-    when(placeService.getPlaces(isNull(), any())).thenReturn(page);
+    when(placeService.getPlaces(isNull(), isNull(), any())).thenReturn(page);
 
     mockMvc.perform(get("/api/v1/places"))
         .andExpect(status().isOk())

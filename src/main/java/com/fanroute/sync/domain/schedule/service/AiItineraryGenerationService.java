@@ -10,7 +10,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -173,17 +172,12 @@ public class AiItineraryGenerationService {
     Map<Long, Place> places = findCandidatePlaces(generatedItems, input.placeCandidates());
     validateTimeConstraints(day, generatedItems, existingItems);
 
-    int nextSortOrder = existingItems.stream().mapToInt(ItineraryItem::getSortOrder).max()
-        .orElse(0) + 1;
-    List<GeminiDto.GeneratedItem> sortedItems = generatedItems.stream()
+    List<ItineraryItem> newItems = generatedItems.stream()
         .sorted(Comparator.comparing(item -> LocalTime.parse(item.scheduledTime())))
+        .map(item -> toItineraryItem(day, 0, item, places.get(item.placeId())))
         .toList();
-    List<ItineraryItem> newItems = IntStream.range(0, sortedItems.size())
-        .mapToObj(index -> {
-          GeminiDto.GeneratedItem item = sortedItems.get(index);
-          return toItineraryItem(day, nextSortOrder + index, item, places.get(item.placeId()));
-        })
-        .toList();
+    ItineraryItemOrdering.placeNewItems(itineraryItemRepository,
+        itineraryItemRepository.findByItineraryDayIdOrderBySortOrderAsc(day.getId()), newItems);
     itineraryItemRepository.saveAll(newItems);
     confirmAiGeneration(generation);
     generation.complete();

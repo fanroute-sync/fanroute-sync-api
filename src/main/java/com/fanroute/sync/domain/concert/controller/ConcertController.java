@@ -25,11 +25,11 @@ public class ConcertController implements ConcertApi {
 
   @Override
   public ResponseEntity<ApiResponse<Page<ConcertDto.Response>>> getConcerts(
-      String genreName, int page, int size) {
+      String genreName, String keyword, int page, int size) {
     Genre genre = parseGenre(genreName);
     Pageable pageable = toPageable(page, size);
     Page<ConcertDto.Response> concerts =
-        concertService.getConcerts(genre, pageable).map(ConcertDto.Response::from);
+        concertService.getConcerts(genre, keyword, pageable).map(ConcertDto.Response::from);
     return ApiResponse.ok(concerts).toResponseEntity();
   }
 

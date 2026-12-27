@@ -23,7 +23,10 @@ public class PlaceService {
 
   private final PlaceRepository placeRepository;
 
-  public Page<Place> getPlaces(PlaceCategory category, Pageable pageable) {
+  public Page<Place> getPlaces(PlaceCategory category, String keyword, Pageable pageable) {
+    if (keyword != null && !keyword.isBlank()) {
+      return placeRepository.search(category, "%" + keyword.trim().toLowerCase() + "%", pageable);
+    }
     if (category == null) {
       return placeRepository.findAll(pageable);
     }

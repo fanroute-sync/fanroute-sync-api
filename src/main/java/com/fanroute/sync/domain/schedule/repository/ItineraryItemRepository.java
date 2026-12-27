@@ -15,6 +15,9 @@ public interface ItineraryItemRepository extends JpaRepository<ItineraryItem, Lo
   @EntityGraph(attributePaths = {"place", "concert", "concert.venue"})
   List<ItineraryItem> findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(Long itineraryDayId);
 
+  /** 화면 표시 순서. 사용자가 바꾼 순서를 그대로 따릅니다. */
+  List<ItineraryItem> findByItineraryDayIdOrderBySortOrderAsc(Long itineraryDayId);
+
   @EntityGraph(attributePaths = "place")
   List<ItineraryItem> findByItineraryDayTripPlanIdAndPlaceIsNotNull(Long tripPlanId);
 

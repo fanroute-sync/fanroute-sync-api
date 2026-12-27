@@ -51,14 +51,11 @@ public class ItineraryService {
       throw new BusinessException(ScheduleErrorCode.INVALID_ITINERARY_ITEM);
     }
     Place place = validatePlace(request.type(), request.placeId());
-    int nextOrder = itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(dayId)
-        .stream()
-        .mapToInt(ItineraryItem::getSortOrder)
-        .max()
-        .orElse(0) + 1;
-    ItineraryItem item = itemRepository.save(ItineraryItem.create(day, nextOrder, request.scheduledTime(),
-        request.type(), place, null, request.title(), request.durationMinutes()));
-    return toItemResponse(item);
+    ItineraryItem item = ItineraryItem.create(day, 0, request.scheduledTime(),
+        request.type(), place, null, request.title(), request.durationMinutes());
+    ItineraryItemOrdering.placeNewItems(itemRepository,
+        itemRepository.findByItineraryDayIdOrderBySortOrderAsc(dayId), List.of(item));
+    return toItemResponse(itemRepository.save(item));
   }
 
   /** 컬렉션에서 선택한 장소를 사용자가 자기 일정에 넣습니다. */
@@ -67,15 +64,12 @@ public class ItineraryService {
     ItineraryDay day = getOwnedDay(user, dayId);
     Place place = placeService.getPlace(request.placeId());
 
-    int nextOrder = itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(dayId)
-        .stream()
-        .mapToInt(ItineraryItem::getSortOrder)
-        .max()
-        .orElse(0) + 1;
-    ItineraryItem item = itemRepository.save(ItineraryItem.create(day, nextOrder,
+    ItineraryItem item = ItineraryItem.create(day, 0,
         request.scheduledTime(), ItineraryItemType.PLACE, place, null,
-        place.getName(), null));
-    return toItemResponse(item);
+        place.getName(), null);
+    ItineraryItemOrdering.placeNewItems(itemRepository,
+        itemRepository.findByItineraryDayIdOrderBySortOrderAsc(dayId), List.of(item));
+    return toItemResponse(itemRepository.save(item));
   }
 
   public List<ItineraryDto.ItemResponse> addTemplate(
@@ -87,15 +81,15 @@ public class ItineraryService {
       throw new BusinessException(ScheduleErrorCode.ITINERARY_TEMPLATE_VENUE_MISMATCH);
     }
 
-    int nextOrder = itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(dayId)
-        .stream().mapToInt(ItineraryItem::getSortOrder).max().orElse(0) + 1;
     List<VenueItineraryTemplateItem> templateItems = templateService.getItems(template.getId());
     List<ItineraryItem> items = new ArrayList<>();
     for (VenueItineraryTemplateItem templateItem : templateItems) {
-      items.add(ItineraryItem.create(day, nextOrder++, templateItem.getDefaultTime(),
+      items.add(ItineraryItem.create(day, 0, templateItem.getDefaultTime(),
           ItineraryItemType.PLACE, templateItem.getPlace(), null,
           templateItem.getPlace().getName(), templateItem.getDefaultDurationMinutes()));
     }
+    ItineraryItemOrdering.placeNewItems(itemRepository,
+        itemRepository.findByItineraryDayIdOrderBySortOrderAsc(dayId), items);
     return itemRepository.saveAll(items).stream().map(this::toItemResponse).toList();
   }
 
@@ -115,7 +109,7 @@ public class ItineraryService {
 
   public void reorder(User user, Long dayId, ItineraryDto.ReorderRequest request) {
     getOwnedDay(user, dayId);
-    List<ItineraryItem> items = itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(dayId);
+    List<ItineraryItem> items = itemRepository.findByItineraryDayIdOrderBySortOrderAsc(dayId);
     Set<Long> requestedIds = new HashSet<>(request.itemIds());
     Set<Long> itemIds = items.stream().map(ItineraryItem::getId).collect(Collectors.toSet());
     if (requestedIds.size() != items.size() || !requestedIds.equals(itemIds)) {
@@ -161,7 +155,7 @@ public class ItineraryService {
   }
   private ItineraryDto.DayResponse toDayResponse(ItineraryDay day) {
     return new ItineraryDto.DayResponse(day.getId(), day.getDate(), day.isConcertDay(),
-        itemRepository.findByItineraryDayIdOrderByScheduledTimeAscSortOrderAsc(day.getId()).stream().map(this::toItemResponse).toList());
+        itemRepository.findByItineraryDayIdOrderBySortOrderAsc(day.getId()).stream().map(this::toItemResponse).toList());
   }
   private ItineraryDto.ItemResponse toItemResponse(ItineraryItem item) {
     Double latitude = resolveLatitude(item);

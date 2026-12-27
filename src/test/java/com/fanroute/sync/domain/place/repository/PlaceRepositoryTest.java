@@ -41,9 +41,30 @@ class PlaceRepositoryTest extends AbstractRepositoryTest {
     assertThat(page.getContent().get(0).getContentId()).isEqualTo("126508");
   }
 
+  @Test
+  @DisplayName("검색어로 이름이나 주소를 대소문자 구분 없이 찾고, 카테고리 필터와 함께 쓴다")
+  void searchesByNameOrAddress() {
+    placeRepository.saveAndFlush(createPlace("1", PlaceCategory.ATTRACTION, "감천문화마을", "부산 사하구"));
+    placeRepository.saveAndFlush(createPlace("2", PlaceCategory.RESTAURANT, "Haeundae Grill", "부산 해운대구"));
+    placeRepository.saveAndFlush(createPlace("3", PlaceCategory.ATTRACTION, "해운대해수욕장", "부산 해운대구"));
+
+    assertThat(placeRepository.search(null, "%감천%", PageRequest.of(0, 20)).getContent())
+        .extracting(Place::getContentId).containsExactly("1");
+    assertThat(placeRepository.search(null, "%haeundae%", PageRequest.of(0, 20)).getContent())
+        .extracting(Place::getContentId).containsExactly("2");
+    assertThat(placeRepository.search(null, "%해운대%", PageRequest.of(0, 20)).getContent())
+        .extracting(Place::getContentId).containsExactlyInAnyOrder("2", "3");
+    assertThat(placeRepository.search(PlaceCategory.ATTRACTION, "%해운대%", PageRequest.of(0, 20)).getContent())
+        .extracting(Place::getContentId).containsExactly("3");
+  }
+
   private Place createPlace(String contentId, PlaceCategory category) {
+    return createPlace(contentId, category, "테스트 장소", "부산");
+  }
+
+  private Place createPlace(String contentId, PlaceCategory category, String name, String address) {
     return Place.create(
-        contentId, category, "32", "테스트 장소", "부산", null, null, 35.1, 129.0, null, null, null,
+        contentId, category, "32", name, address, null, null, 35.1, 129.0, null, null, null,
         null, "26", null, null, null, null, null, null, Instant.now());
   }
 }
