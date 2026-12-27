@@ -225,7 +225,7 @@ public class CommunityService {
   private CommunityDto.PostResponse toPost(User user, Post post) {
     Concert concert = post.getConcert();
     return new CommunityDto.PostResponse(post.getId(), post.getType(), post.getTitle(),
-        post.getContent(), post.getTags(), post.getAuthor().getId(),
+        post.getContent(), List.copyOf(post.getTags()), post.getAuthor().getId(),
         post.getAuthor().getNickname(), concert == null ? null : concert.getId(),
         concert == null ? null : concert.getTitle(), post.getTripPlanId(),
         post.getCompanionDate(), post.getCapacity(),
